@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Seat Selection | {{ APP_TITLE }}{% endblock %}
+
+{% block content %}
+<section class="grid gap-6 lg:grid-cols-[1fr,320px]">
+  <div class="border border-gray-300 bg-white p-5">
+    <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <a href="{{ url_for('customer_dashboard', movie_id=show.movie_id) }}" class="text-sm text-blue-700 underline">Back to dashboard</a>
+        <h1 class="mt-2 text-2xl font-bold">{{ show.title }}</h1>
+        <p class="mt-2 text-sm text-gray-700">
+          {{ format_date(show.show_date) }} | {{ format_time(show.show_time) }} | {{ show.theatre }} | {{ show.screen_type }}
+        </p>
+      </div>
+      <div class="text-sm text-gray-700">{{ seat_count }} seat(s) available</div>
+    </div>
+
+    <div class="mt-6 border border-gray-300 bg-gray-50 p-4 text-center text-sm font-semibold">
+      SCREEN
+    </div>
+
+    <form method="post" action="{{ url_for('book_show', show_id=show.show_id) }}" id="seat-form" class="mt-5 space-y-4">
+      {% for row_label, seats in grouped_seats.items() %}
+        <div class="grid gap-3 md:grid-cols-[40px,1fr] md:items-center">
+          <div class="border border-gray-300 bg-gray-100 px-2 py-2 text-center text-sm font-semibold">{{ row_label }}</div>
+          <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10">
+            {% for seat in seats %}
+              <label class="cursor-pointer">
+                <input type="checkbox" name="seat_ids" value="{{ seat.seat_id }}" data-seat="{{ seat.seat_number }}" class="peer sr-only">
+                <span class="block border border-gray-300 bg-white px-2 py-3 text-center text-sm peer-checked:border-blue-700 peer-checked:bg-blue-700 peer-checked:text-white">
+                  {{ seat.seat_number }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </form>
+  </div>
+
+  <aside class="border border-gray-300 bg-white p-5">
+    <h2 class="text-xl font-bold">Booking Summary</h2>
+    <div class="mt-4 space-y-2 text-sm text-gray-700">
+      <div><strong>Movie:</strong> {{ show.title }}</div>
+      <div><strong>Date:</strong> {{ format_date(show.show_date) }}</div>
+      <div><strong>Time:</strong> {{ format_time(show.show_time) }}</div>
+      <div><strong>Theatre:</strong> {{ show.theatre }}</div>
+      <div><strong>Screen:</strong> {{ show.screen_type }}</div>
+      <div><strong>Price per seat:</strong> Rs.{{ format_money(show.base_price) }}</div>
+    </div>
+
+    <div class="mt-5 border border-gray-300 bg-gray-50 p-4 text-sm text-gray-700">
+      <div><strong>Selected seats:</strong> <span id="selected-seat-list">None</span></div>
+      <div class="mt-2"><strong>Count:</strong> <span id="selected-count">0</span></div>
+      <div class="mt-2"><strong>Total:</strong> <span id="selected-total">Rs.0.00</span></div>
+    </div>
+
+    <button form="seat-form" class="mt-5 w-full border border-blue-700 bg-blue-700 px-4 py-2 text-white">
+      Confirm Booking
+    </button>
+  </aside>
+</section>
+
+<script>
+  const seatInputs = Array.from(document.querySelectorAll('input[name="seat_ids"]'));
+  const countNode = document.getElementById('selected-count');
+  const listNode = document.getElementById('selected-seat-list');
+  const totalNode = document.getElementById('selected-total');
+  const pricePerSeat = Number('{{ format_money(show.base_price) }}');
+
+  function updateSeatSummary() {
+    const selected = seatInputs.filter((input) => input.checked).map((input) => input.dataset.seat);
+    countNode.textContent = selected.length;
+    listNode.textContent = selected.length ? selected.join(', ') : 'None';
+    totalNode.textContent = `Rs.${(selected.length * pricePerSeat).toFixed(2)}`;
+  }
+
+  seatInputs.forEach((input) => input.addEventListener('change', updateSeatSummary));
+  updateSeatSummary();
+</script>
+{% endblock %}

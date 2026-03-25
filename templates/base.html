@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ APP_TITLE }}{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  </head>
+  <body class="bg-gray-100 text-gray-900">
+    <div class="mx-auto max-w-6xl px-4 py-6">
+      <header class="mb-6 border border-gray-300 bg-blue-700 px-4 py-4 text-white">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <a href="{{ url_for('index') }}" class="text-2xl font-bold">{{ APP_TITLE }}</a>
+          </div>
+          {% if current_user %}
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+              {% if current_user.role == 'customer' %}
+                <a href="{{ url_for('customer_bookings') }}" class="border border-white bg-white px-4 py-2 text-sm font-semibold text-blue-700">
+                  My Bookings
+                </a>
+              {% endif %}
+              <form method="post" action="{{ url_for('logout') }}">
+                <button class="border border-white bg-white px-4 py-2 text-sm font-semibold text-blue-700">
+                  Logout
+                </button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-6 space-y-2">
+            {% for category, message in messages %}
+              <div class="border px-4 py-3 text-sm {% if category == 'success' %}border-green-300 bg-green-50 text-green-800{% else %}border-red-300 bg-red-50 text-red-800{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>
