@@ -20,7 +20,7 @@ def get_shows_for_movie(movie_id: int):
            FROM Shows s
            JOIN Screens sc ON s.screen_id = sc.screen_id
            JOIN Theatres t ON sc.theatre_id = t.theatre_id
-           WHERE s.movie_id = %s AND s.show_date >= CURDATE()
+           WHERE s.movie_id = %s AND s.show_date >= '2026-03-26'
            ORDER BY s.show_date, s.show_time""",
         (movie_id,),
         fetch=True

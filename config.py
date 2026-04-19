@@ -1,12 +1,11 @@
 # ============================================================
 # config.py – Database Configuration
-# Change DB_USER, DB_PASSWORD, and DB_NAME to match your MySQL setup
 # ============================================================
 
 DB_CONFIG = {
     "host":     "localhost",
-    "user":     "root",       # ← Change to your MySQL username
-    "password": "abc123",           # ← Change to your MySQL password
+    "user":     "root",
+    "password": "abc123",
     "database": "mtbs",
     "port":     3306
 }
