@@ -1,64 +1,44 @@
 # ============================================================
-# utils/auth.py – Authentication helpers
+# utils/auth.py — User authentication
 # ============================================================
 import hashlib
 from db.connection import execute_query
 
 
-def hash_password(password: str) -> str:
-    """Returns SHA-256 hash of the given password."""
-    return hashlib.sha256(password.encode()).hexdigest()
+def hash_password(plain: str) -> str:
+    """Returns the SHA-256 hex digest of a plaintext password."""
+    return hashlib.sha256(plain.encode()).hexdigest()
 
 
 def login_user(email: str, password: str):
     """
-    Authenticates a user by EMAIL (not username).
-    Tries SHA-256 hash first, then plain text (for demo sample data).
-    Returns user dict on success, None on failure.
+    Look up a user by email + SHA-256 password hash.
+    Returns the user row (dict) on success, or None on failure.
     """
-    pwd_hash = hash_password(password)
-
-    # Try hashed password (for newly registered users)
     rows = execute_query(
         "SELECT * FROM Users WHERE email = %s AND password_hash = %s",
-        (email, pwd_hash),
-        fetch=True
-    )
-    if rows:
-        return rows[0]
-
-    # Fallback: plain text match (for demo/sample data inserted without hashing)
-    rows = execute_query(
-        "SELECT * FROM Users WHERE email = %s AND password_hash = %s",
-        (email, password),
-        fetch=True
+        (email, hash_password(password)),
+        fetch=True,
     )
     return rows[0] if rows else None
 
 
 def register_user(username: str, password: str, full_name: str, email: str, phone: str):
     """
-    Registers a new customer with SHA-256 hashed password.
-    Returns the new user_id.
-    If username already exists, appends a number to make it unique.
+    Insert a new customer account.
+    Appends a counter to the username if it already exists.
     """
     pwd_hash = hash_password(password)
 
-    # Ensure unique username
-    final_username = username
-    counter = 1
-    while True:
-        existing = execute_query(
-            "SELECT user_id FROM Users WHERE username = %s",
-            (final_username,), fetch=True
-        )
-        if not existing:
-            break
-        final_username = f"{username}{counter}"
-        counter += 1
+    # Make username unique
+    final = username
+    n = 1
+    while execute_query("SELECT 1 FROM Users WHERE username = %s", (final,), fetch=True):
+        final = f"{username}{n}"
+        n += 1
 
-    return execute_query(
+    execute_query(
         """INSERT INTO Users (username, password_hash, full_name, email, phone, role)
            VALUES (%s, %s, %s, %s, %s, 'customer')""",
-        (final_username, pwd_hash, full_name, email, phone)
+        (final, pwd_hash, full_name, email, phone),
     )
