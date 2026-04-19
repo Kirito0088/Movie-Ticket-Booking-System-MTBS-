@@ -143,17 +143,40 @@ def seed():
     )
 
     # ----------------------------------------------------------
-    # MOVIES  (8 current Gen-Z favourites, March 2026)
+    # MOVIES  (5 movies selected by the user)
     # ----------------------------------------------------------
     movies = [
-        ("Avengers: Endgame (Re-release)", "Action/Sci-Fi",     "English", 181, "UA", "2026-03-01", "The epic conclusion to the Infinity Saga, back on the big screen."),
-        ("Dhurandhar",                     "Action/Drama",       "Hindi",   145, "UA", "2026-03-05", "An explosive action thriller topping the Bollywood charts."),
-        ("Dhurandhar 2",                   "Action/Drama",       "Hindi",   152, "UA", "2026-03-20", "The saga concludes – back-to-back action and drama."),
-        ("Spider-Man: Brand New Day",      "Superhero",          "English", 142, "UA", "2026-03-15", "Peter Parker's fresh start after the events of No Way Home."),
-        ("Project Hail Mary",              "Sci-Fi/Drama",       "English", 135, "UA", "2026-03-20", "Ryan Gosling as humanity's last hope – an Andy Weir adaptation."),
-        ("The Mandalorian & Grogu",        "Sci-Fi/Action",      "English", 125, "UA", "2026-03-25", "Mando and Grogu make their big-screen debut in this Star Wars epic."),
-        ("Supergirl: Woman of Tomorrow",   "Superhero",          "English", 130, "UA", "2026-03-12", "Milly Alcock leads the newest DC Universe blockbuster."),
-        ("Dune: Messiah",                  "Sci-Fi/Drama",       "English", 165, "UA", "2026-03-28", "Paul Atreides rules the empire in Denis Villeneuve's finale."),
+        # title, genre, language, duration_min, rating, release_date, description
+        (
+            "Dhurandhar",
+            "Spy Action/Thriller", "Hindi", 145, "UA", "2025-12-05",
+            "A gripping spy thriller starring Ranveer Singh. Directed by Aditya Dhar, "
+            "this is the first part of a two-part espionage saga.",
+        ),
+        (
+            "Dhurandhar: The Revenge",
+            "Spy Action/Thriller", "Hindi", 152, "UA", "2026-03-19",
+            "The explosive conclusion to Dhurandhar. Ranveer Singh returns as the spy "
+            "seeking justice in this action-packed finale.",
+        ),
+        (
+            "Spider-Man: Brand New Day",
+            "Superhero/Action", "English", 142, "UA", "2026-07-31",
+            "Tom Holland returns as Peter Parker, four years after No Way Home. "
+            "A street-level Spider-Man story with a dangerous new threat.",
+        ),
+        (
+            "Project Hail Mary",
+            "Sci-Fi/Drama", "English", 156, "UA", "2026-03-20",
+            "Ryan Gosling stars as Ryland Grace, an astronaut who wakes up alone "
+            "in deep space — humanity's last hope. Directed by Phil Lord & Chris Miller.",
+        ),
+        (
+            "Michael",
+            "Biographical Drama", "English", 127, "UA", "2026-04-24",
+            "The authorised Michael Jackson biopic directed by Antoine Fuqua, "
+            "starring Jaafar Jackson as the King of Pop.",
+        ),
     ]
     cursor.executemany(
         """INSERT INTO Movies (title, genre, language, duration_min, rating, release_date, description)
@@ -213,19 +236,24 @@ def seed():
 
     # ----------------------------------------------------------
     # SHOWS  (3 demo dates: 26, 27, 28 March 2026)
+    # movie_id reference: 1=Dhurandhar  2=Dhurandhar:The Revenge
+    #                     3=Spider-Man  4=Project Hail Mary  5=Michael
     # ----------------------------------------------------------
     shows = [
-        # (movie_id, screen_id, show_date, show_time, base_price, available_seats)
-        (1, 1, "2026-03-26", "10:00:00", 350.00, 150),
-        (1, 4, "2026-03-26", "14:30:00", 350.00, 120),
-        (2, 2, "2026-03-26", "11:00:00", 250.00, 100),
-        (3, 2, "2026-03-26", "15:00:00", 250.00, 100),
-        (4, 3, "2026-03-27", "18:00:00", 450.00,  80),
-        (5, 6, "2026-03-27", "20:30:00", 500.00, 200),
-        (6, 7, "2026-03-28", "19:00:00", 450.00, 150),
-        (7, 8, "2026-03-28", "16:00:00", 400.00, 120),
-        (8, 6, "2026-03-28", "21:00:00", 550.00, 200),
-        (5, 5, "2026-03-27", "13:00:00", 250.00,  90),
+        # (movie_id, screen_id, show_date,     show_time,  price, available_seats)
+        # --- 26 March ---
+        (1, 1, "2026-03-26", "10:00:00", 300.00, 150),   # show_id=1  Dhurandhar, Screen 1 (PVR 2D)
+        (2, 2, "2026-03-26", "13:00:00", 300.00, 100),   # show_id=2  Dhurandhar 2, Screen 2 (PVR 3D)
+        (4, 6, "2026-03-26", "20:30:00", 500.00, 200),   # show_id=3  Project Hail Mary, IMAX
+        # --- 27 March ---
+        (1, 4, "2026-03-27", "11:00:00", 280.00, 120),   # show_id=4  Dhurandhar, INOX 2D
+        (3, 3, "2026-03-27", "18:00:00", 450.00,  80),   # show_id=5  Spider-Man, PVR IMAX
+        (5, 8, "2026-03-27", "19:30:00", 400.00, 120),   # show_id=6  Michael, Orion IMAX
+        # --- 28 March ---
+        (2, 5, "2026-03-28", "12:00:00", 280.00,  90),   # show_id=7  Dhurandhar 2, INOX 3D
+        (4, 7, "2026-03-28", "16:00:00", 450.00, 150),   # show_id=8  Project Hail Mary, 4DX
+        (5, 6, "2026-03-28", "21:00:00", 500.00, 200),   # show_id=9  Michael, DLF IMAX
+        (3, 8, "2026-03-28", "15:00:00", 400.00, 120),   # show_id=10 Spider-Man, Orion IMAX
     ]
     cursor.executemany(
         """INSERT INTO Shows (movie_id, screen_id, show_date, show_time, base_price, available_seats)
@@ -235,20 +263,23 @@ def seed():
 
     # ----------------------------------------------------------
     # SAMPLE BOOKINGS  (so the admin dashboard isn't empty)
+    # Booking 1: rahul books 2 seats for show 1 (Dhurandhar, Screen 1)
+    # Booking 2: priya books 2 seats for show 6 (Michael, Orion IMAX / screen 8)
+    # Screen 1 seats start at seat_id=1; Screen 8 seats start at seat_id=1021
     # ----------------------------------------------------------
     cursor.execute(
         """INSERT INTO Bookings (user_id, show_id, total_amount, num_seats, status)
-           VALUES (2, 1, 700.00, 2, 'confirmed'),
-                  (3, 5, 900.00, 2, 'confirmed')"""
+           VALUES (2, 1, 600.00, 2, 'confirmed'),
+                  (3, 6, 800.00, 2, 'confirmed')"""
     )
     cursor.execute(
         """INSERT INTO Booking_Seats (booking_id, seat_id, show_id)
            VALUES (1, 1, 1), (1, 2, 1),
-                  (2, 251, 5), (2, 252, 5)"""
+                  (2, 891, 6), (2, 892, 6)"""
     )
     cursor.execute(
         """UPDATE Shows SET available_seats = available_seats - 2
-           WHERE show_id IN (1, 5)"""
+           WHERE show_id IN (1, 6)"""
     )
 
     conn.commit()
